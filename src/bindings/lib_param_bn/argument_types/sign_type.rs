@@ -1,5 +1,5 @@
 use crate::throw_type_error;
-use biodivine_lib_param_bn::{Monotonicity, Sign};
+use biodivine_lib_param_bn::Sign;
 use pyo3::types::PyString;
 use pyo3::{Borrowed, Bound, FromPyObject, IntoPyObject, PyAny, PyErr, Python};
 use std::convert::Infallible;
@@ -10,10 +10,6 @@ pub struct SignType(Sign);
 impl SignType {
     pub fn sign(self) -> Sign {
         Sign::from(self)
-    }
-
-    pub fn monotonicity(self) -> Monotonicity {
-        Monotonicity::from(self)
     }
 }
 
@@ -64,26 +60,8 @@ impl From<SignType> for Sign {
     }
 }
 
-impl From<SignType> for Monotonicity {
-    fn from(value: SignType) -> Self {
-        match value.0 {
-            Sign::Positive => Monotonicity::Activation,
-            Sign::Negative => Monotonicity::Inhibition,
-        }
-    }
-}
-
 impl From<Sign> for SignType {
     fn from(value: Sign) -> Self {
         SignType(value)
-    }
-}
-
-impl From<Monotonicity> for SignType {
-    fn from(value: Monotonicity) -> Self {
-        match value {
-            Monotonicity::Activation => SignType(Sign::Positive),
-            Monotonicity::Inhibition => SignType(Sign::Negative),
-        }
     }
 }

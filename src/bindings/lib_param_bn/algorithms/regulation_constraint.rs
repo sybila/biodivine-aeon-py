@@ -77,6 +77,34 @@ impl RegulationConstraint {
     }
 
     /// Compute a `Bdd` which is satisfied exactly by those function interpretations for which
+    /// the given `function` is dual (i.e. non-monotonic) in the specified input `variable`.
+    ///
+    /// Note that the result only depends on the "parameter" variables of the given
+    /// `SymbolicContext`. You can thus directly convert it to a `ColorSet` by calling
+    /// `ColorSet(context, result)`.
+    ///
+    /// Also note that (at the moment), the input variable must be one of the network variables.
+    /// For example, it cannot be one of the extra variables.
+    ///
+    /// You can also use this function to check if a non-parametrized function is dual:
+    /// simply check if the resulting `Bdd` is a `true` function.
+    #[staticmethod]
+    pub fn mk_dual(
+        context: &SymbolicContext,
+        function: &Bdd,
+        variable: VariableIdSymType,
+    ) -> PyResult<Bdd> {
+        let var = variable.resolve(context.as_native())?;
+        let native = biodivine_lib_param_bn::symbolic_async_graph::RegulationConstraint::mk_dual(
+            context.as_native(),
+            function.as_native(),
+            var,
+        );
+
+        Ok(Bdd::new_raw_2(context.bdd_variable_set(), native))
+    }
+
+    /// Compute a `Bdd` which is satisfied exactly by those function interpretations for which
     /// the given `function` is having the specified `variable` as an essential input (i.e. it
     /// plays a role in the function's outcome).
     ///

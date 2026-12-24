@@ -1,4 +1,4 @@
-use biodivine_pbn_control::control::PhenotypeOscillationType;
+use biodivine_pbn_control::phenotype_control::PhenotypeOscillationType;
 use pyo3::prelude::*;
 
 mod asynchronous_perturbation_graph;

@@ -1,19 +1,24 @@
 use crate::bindings::lib_param_bn::argument_types::bool_type::BoolType;
-use crate::bindings::lib_param_bn::argument_types::sign_type::SignType;
+use crate::bindings::lib_param_bn::argument_types::monotonicity_type::MonotonicityType;
 use crate::bindings::lib_param_bn::argument_types::variable_id_type::VariableIdType;
 use crate::bindings::lib_param_bn::variable_id::{
     VariableId, VariableIdResolvable, VariableIdResolver,
 };
-use biodivine_lib_param_bn::Sign;
+use biodivine_lib_param_bn::Monotonicity;
 use biodivine_lib_param_bn::VariableId as VariableIdNative;
 use pyo3::prelude::PyDictMethods;
 use pyo3::types::PyDict;
 use pyo3::{Bound, FromPyObject, IntoPyObject, PyErr, PyResult, Python};
 
 /// (source, monotonicity, essential, target)
-pub type NamedRegulationTuple = (String, Option<Sign>, bool, String);
+pub type NamedRegulationTuple = (String, Option<Monotonicity>, bool, String);
 
-pub type IdRegulationTuple = (VariableIdNative, Option<Sign>, bool, VariableIdNative);
+pub type IdRegulationTuple = (
+    VariableIdNative,
+    Option<Monotonicity>,
+    bool,
+    VariableIdNative,
+);
 
 /// Maps to both `IdRegulation` and `NamedRegulation`, including redundant
 /// keys for backwards compatibility.
@@ -24,9 +29,9 @@ pub struct Regulation {
     #[pyo3(item)]
     pub target: VariableIdType,
     #[pyo3(item, default = None)]
-    pub sign: Option<SignType>,
+    pub sign: Option<MonotonicityType>,
     #[pyo3(item, default = None)]
-    pub monotonicity: Option<SignType>,
+    pub monotonicity: Option<MonotonicityType>,
     #[pyo3(item, default = None)]
     pub essential: Option<BoolType>,
     #[pyo3(item, default = None)]
@@ -38,7 +43,7 @@ pub struct Regulation {
 pub struct RegulationOutput {
     pub source: VariableId,
     pub target: VariableId,
-    pub sign: Option<SignType>,
+    pub sign: Option<MonotonicityType>,
     pub essential: Option<bool>,
 }
 
@@ -46,7 +51,7 @@ impl Regulation {
     pub fn resolve_id<R: VariableIdResolver>(&self, resolver: &R) -> PyResult<IdRegulationTuple> {
         let source = self.source.resolve(resolver)?;
         let target = self.target.resolve(resolver)?;
-        let sign = self.sign.or(self.monotonicity).map(|it| it.sign());
+        let sign = self.sign.or(self.monotonicity).map(|it| it.monotonicity());
         let essential: Option<bool> = self.essential.or(self.observable).map(|it| it.into());
         Ok((source, sign, essential.unwrap_or(true), target))
     }
@@ -64,7 +69,7 @@ impl Regulation {
     pub fn resolve_no_context(&self) -> PyResult<NamedRegulationTuple> {
         let source = self.source.resolve_no_context()?;
         let target = self.target.resolve_no_context()?;
-        let sign = self.sign.or(self.monotonicity).map(|it| it.sign());
+        let sign = self.sign.or(self.monotonicity).map(|it| it.monotonicity());
         let essential: Option<bool> = self.essential.or(self.observable).map(|it| it.into());
         Ok((source, sign, essential.unwrap_or(true), target))
     }
@@ -75,7 +80,7 @@ impl From<IdRegulationTuple> for RegulationOutput {
         RegulationOutput {
             source: VariableId::from(value.0),
             target: VariableId::from(value.3),
-            sign: value.1.map(SignType::from),
+            sign: value.1.map(MonotonicityType::from),
             essential: Some(value.2),
         }
     }
@@ -86,7 +91,7 @@ impl From<&biodivine_lib_param_bn::Regulation> for RegulationOutput {
         RegulationOutput {
             source: VariableId::from(value.regulator),
             target: VariableId::from(value.target),
-            sign: value.monotonicity.map(SignType::from),
+            sign: value.monotonicity.map(MonotonicityType::from),
             essential: Some(value.observable),
         }
     }

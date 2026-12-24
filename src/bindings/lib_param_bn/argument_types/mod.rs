@@ -7,6 +7,8 @@ use std::fmt::{Display, Formatter};
 
 /// `BoolType = Union[bool, int]`
 pub mod bool_type;
+/// `MonotonicityType = Literal['+', '-', '*', 'positive', 'negative', 'dual']`
+pub mod monotonicity_type;
 /// `ParameterIdType = Union[ParameterId, str]`
 pub mod parameter_id_type;
 /// `Union[Mapping[VariableIdType, Optional[bool]], PerturbationModel]
