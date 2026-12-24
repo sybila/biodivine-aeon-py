@@ -93,7 +93,8 @@ jobs:
   tests-linux:
     # This also tests that compilation with dynamic Z3 linking is not broken.
     needs: check
-    runs-on: ubuntu-latest
+    # Pinned to 24.04 because `ubuntu-latest` (26.04) no longer provides Python 3.9.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
