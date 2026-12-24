@@ -33,6 +33,7 @@ __all__ = [
               'ParameterIdType',
               'BoolType',
               'SignType',
+              'MonotonicityType',
               'BinaryOperator',
               'TemporalBinaryOperator',
               'TemporalUnaryOperator',
@@ -114,6 +115,14 @@ Sign is used in the context of regulatory networks to indicate positive/negative
 but can be also used for more general graph concepts, like positive/negative cycle.
 """
 
+MonotonicityType = Union[bool, Literal["positive", "+", "activation", "negative", "-", "inhibition", "dual", "*"]]
+"""
+Monotonicity is used in the context of regulatory networks to indicate the effect of a regulator on
+its target. In addition to the positive and negative signs of `SignType`, it can also be `dual`
+(also denoted `*`), which means the regulation is non-monotonic, i.e. the regulator has both a
+positive and a negative effect on the target (in different contexts).
+"""
+
 BinaryOperator = Literal["and", "or", "imp", "iff", "xor"]
 """
 Lists the supported Boolean binary operators.
@@ -169,7 +178,7 @@ A union of types that can be implicitly converted to a `VertexSet`.
 # class Regulation(TypedDict, Generic[IDT]):
 #     source: IDT
 #     target: IDT
-#     sign: Optional[SignType]
+#     sign: Optional[MonotonicityType]
 #     essential: BoolType
 #     """
 #     A typed dictionary that stores data about a single regulation. Parametrized by an "identifier type" which 
@@ -185,7 +194,7 @@ A union of types that can be implicitly converted to a `VertexSet`.
 class IdRegulation(TypedDict):
     source: VariableId
     target: VariableId
-    sign: Optional[SignType]
+    sign: Optional[MonotonicityType]
     essential: BoolType
     """
     See `Regulation` type alias.
@@ -195,7 +204,7 @@ class IdRegulation(TypedDict):
 class NamedRegulation(TypedDict):
     source: str
     target: str
-    sign: Optional[SignType]
+    sign: Optional[MonotonicityType]
     essential: BoolType
     """
     See `Regulation` type alias.
