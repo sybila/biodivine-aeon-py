@@ -115,12 +115,12 @@ Sign is used in the context of regulatory networks to indicate positive/negative
 but can be also used for more general graph concepts, like positive/negative cycle.
 """
 
-MonotonicityType = Union[bool, Literal["positive", "+", "activation", "negative", "-", "inhibition", "dual", "*"]]
+MonotonicityType = Union[SignType, Literal["activation", "inhibition", "dual", "*"]]
 """
 Monotonicity is used in the context of regulatory networks to indicate the effect of a regulator on
-its target. In addition to the positive and negative signs of `SignType`, it can also be `dual`
-(also denoted `*`), which means the regulation is non-monotonic, i.e. the regulator has both a
-positive and a negative effect on the target (in different contexts).
+its target. It is a superset of `SignType`: in addition to the positive and negative signs, it can
+also be `dual` (also denoted `*`), which means the regulation is non-monotonic, i.e. the regulator
+has both a positive and a negative effect on the target (in different contexts).
 """
 
 BinaryOperator = Literal["and", "or", "imp", "iff", "xor"]
