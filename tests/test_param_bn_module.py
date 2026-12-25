@@ -1553,3 +1553,126 @@ def test_perturbation_set_pickle():
     
     colored_singleton = colored_unpickled.pick_singleton()
     assert colored_singleton.cardinality() == 1
+
+
+def test_dual_regulations():
+    """
+    Test that dual (non-monotonic) regulations are supported by the `RegulatoryGraph` and
+    `BooleanNetwork` bindings.
+    """
+    rg = RegulatoryGraph(None, ["a -* b", "b -> a", "c -*? a"])
+
+    assert rg.regulation_strings() == ["a -* b", "b -> a", "c -*? a"]
+    assert rg.regulations() == [
+        {'source': VariableId(0), 'target': VariableId(1), 'sign': '*', 'essential': True},
+        {'source': VariableId(1), 'target': VariableId(0), 'sign': '+', 'essential': True},
+        {'source': VariableId(2), 'target': VariableId(0), 'sign': '*', 'essential': False},
+    ]
+    assert rg.find_regulation('a', 'b') == {
+        'source': VariableId(0),
+        'target': VariableId(1),
+        'essential': True,
+        'sign': '*',
+    }
+
+    # Dual regulations can be created using all supported representations.
+    rg.add_regulation('a -* c')
+    assert rg.find_regulation('a', 'c') == {
+        'source': VariableId(0),
+        'target': VariableId(2),
+        'essential': True,
+        'sign': '*',
+    }
+    rg.add_regulation({
+        'source': 'b',
+        'target': 'c',
+        'sign': 'dual',
+        'essential': False,
+    })
+    assert rg.find_regulation('b', 'c') == {
+        'source': VariableId(1),
+        'target': VariableId(2),
+        'essential': False,
+        'sign': '*',
+    }
+    assert rg.ensure_regulation({
+        'source': 'b',
+        'target': 'c',
+        'sign': 'activation',
+        'essential': True,
+    }) == {
+        'source': VariableId(1),
+        'target': VariableId(2),
+        'essential': False,
+        'sign': '*',
+    }
+    assert rg.find_regulation('b', 'c') == {
+        'source': VariableId(1),
+        'target': VariableId(2),
+        'essential': True,
+        'sign': '+',
+    }
+    assert rg.ensure_regulation('b -* c') == {
+        'source': VariableId(1),
+        'target': VariableId(2),
+        'essential': True,
+        'sign': '+',
+    }
+
+    # Round-trips through the file format and dot export must preserve dual regulations.
+    assert rg == RegulatoryGraph.from_aeon(rg.to_aeon())
+    assert rg == eval(repr(rg))
+    assert rg == pickle.loads(pickle.dumps(rg))
+    assert rg == copy.copy(rg)
+    # Dual regulations are exported as diamond arrows.
+    assert rg.to_dot().count('arrowhead="diamond"') == 4
+
+    # A dual regulation is a single edge with both signs in the signed directed graph.
+    assert rg.predecessors('b') == {VariableId(0)}
+
+    # The same holds for a BooleanNetwork.
+    bn = BooleanNetwork(None, ["a -* b", "b -> a", "c -*? a"])
+    assert bn == BooleanNetwork.from_aeon(bn.to_aeon())
+    assert bn.regulations() == rg.regulations()[:3]
+    bn.add_regulation({'source': 'a', 'target': 'c', 'sign': '*', 'essential': True})
+    assert bn.find_regulation('a', 'c') == {
+        'source': VariableId(0),
+        'target': VariableId(2),
+        'essential': True,
+        'sign': '*',
+    }
+    assert bn.to_graph() == BooleanNetwork(None, ["a -* b", "b -> a", "c -*? a", "a -* c"]).to_graph()
+
+    # Invalid dual constraints are reported by `check_regulation_constraints`,
+    # while valid ones produce no errors.
+    invalid = BooleanNetwork.from_aeon("a -> a\na -* b\n$b: a\n$a: a")
+    assert invalid.check_regulation_constraints() == [
+        "Regulator `a` is not dual (non-monotonic) in the update function of `b`"
+    ]
+    # `a` and `c` are both dual in `a == c`.
+    valid = BooleanNetwork.from_aeon(
+        "a -> a\nc -> c\na -* b\nc -* b\n$b: (a & c) | (!a & !c)\n$a: a\n$c: c"
+    )
+    assert valid.check_regulation_constraints() == []
+    assert valid.infer_valid_graph().regulation_strings() == [
+        'a -> a',
+        'a -* b',
+        'c -* b',
+        'c -> c',
+    ]
+
+    # The symbolic `RegulationConstraint` can also detect dual regulations.
+    ctx = SymbolicContext(valid)
+    function_b = valid.get_update_function('b')
+    assert function_b is not None
+    function = ctx.mk_update_function(function_b)
+    assert RegulationConstraint.mk_dual(ctx, function, 'a').is_true()
+    assert RegulationConstraint.mk_dual(ctx, function, 'c').is_true()
+    assert not RegulationConstraint.mk_activation(ctx, function, 'a').is_true()
+    assert not RegulationConstraint.mk_inhibition(ctx, function, 'a').is_true()
+    assert RegulationConstraint.infer_sufficient_regulation(ctx, 'a', 'b', function) == {
+        'source': VariableId(0),
+        'target': VariableId(1),
+        'sign': '*',
+        'essential': True,
+    }

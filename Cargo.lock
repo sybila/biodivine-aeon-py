@@ -139,7 +139,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "biodivine-aeon-py"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "biodivine-algo-bdd-scc",
  "biodivine-hctl-model-checker",
@@ -210,9 +210,9 @@ dependencies = [
 
 [[package]]
 name = "biodivine-lib-io-bma"
-version = "0.1.5"
+version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46c98f402906f2378d681f654267f441a9dbb4beed0423e2cad0193f5d8fc5a6"
+checksum = "17c19bd93b7faa0d0aa0cc437c62136b52b419cbfee116691be26666c03872dd"
 dependencies = [
  "anyhow",
  "biodivine-lib-bdd",
@@ -228,9 +228,9 @@ dependencies = [
 
 [[package]]
 name = "biodivine-lib-param-bn"
-version = "0.7.2"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3d80611eae970392595e2d4484c9b68bb4a5e5841f1510a1220e8984a0a1ba6a"
+checksum = "89f3eabb9f83afa8059a98832881718dd5065261bee10a1b3eaaed88cf4d3dc8"
 dependencies = [
  "biodivine-lib-bdd",
  "bitvector",
@@ -247,7 +247,7 @@ dependencies = [
 [[package]]
 name = "biodivine-pbn-control"
 version = "0.3.2"
-source = "git+https://github.com/sybila/biodivine-pbn-control?rev=9e31bab9d000266ea25c35cc752c69077973d43c#9e31bab9d000266ea25c35cc752c69077973d43c"
+source = "git+https://github.com/sybila/biodivine-pbn-control?rev=2f34da78ba24fb58c629caaff3e3ce399b084930#2f34da78ba24fb58c629caaff3e3ce399b084930"
 dependencies = [
  "biodivine-lib-bdd",
  "biodivine-lib-param-bn",

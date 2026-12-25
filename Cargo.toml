@@ -1,6 +1,6 @@
 [package]
 name = "biodivine-aeon-py"
-version = "1.4.2"
+version = "1.4.3"
 edition = "2024"
 
 [lib]
@@ -26,12 +26,12 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 regex = "1.12"
 pyo3 = { version = "0.27", features = ["abi3-py37", "extension-module", "num-bigint", "py-clone"] }
-biodivine-lib-param-bn = { version="0.7.2", features=["serde"] }
+biodivine-lib-param-bn = { version="0.8.0", features=["serde"] }
 biodivine-lib-bdd = { version = "0.6.3", features = ["serde"] }
 #biodivine-pbn-control = "0.3.1"
-biodivine-pbn-control = { git = "https://github.com/sybila/biodivine-pbn-control", rev = "9e31bab9d000266ea25c35cc752c69077973d43c" }
+biodivine-pbn-control = { git = "https://github.com/sybila/biodivine-pbn-control", rev = "2f34da78ba24fb58c629caaff3e3ce399b084930" }
 biodivine-hctl-model-checker = "0.3.5"
-biodivine-lib-io-bma = "0.1.5"
+biodivine-lib-io-bma = "0.1.6"
 biodivine-algo-bdd-scc = "0.3.2"
 # Cannot update `rand` because lib-bdd uses it to generate random big-int values.
 rand = "0.8"

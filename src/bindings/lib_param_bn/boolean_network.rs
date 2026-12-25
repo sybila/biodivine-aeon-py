@@ -1,7 +1,6 @@
 use super::regulatory_graph::RegulatoryGraph;
 use crate::bindings::lib_param_bn::argument_types::regulation::RegulationOutput;
 use crate::bindings::lib_param_bn::argument_types::regulation_type::RegulationType;
-use crate::bindings::lib_param_bn::argument_types::sign_type::SignType;
 use crate::bindings::lib_param_bn::argument_types::variable_id_multiple_type::VariableIdMultipleType;
 use crate::bindings::lib_param_bn::argument_types::variable_id_type::VariableIdType;
 use crate::bindings::lib_param_bn::parameter_id::ParameterId;
@@ -265,7 +264,6 @@ impl BooleanNetwork {
         regulation: RegulationType,
     ) -> PyResult<()> {
         let (s, m, o, t) = regulation.resolve_named(self_.as_native())?;
-        let m = m.map(|it| SignType::from(it).monotonicity());
         self_
             .as_mut()
             .as_native_mut()
@@ -323,7 +321,6 @@ impl BooleanNetwork {
     ) -> PyResult<Option<RegulationOutput>> {
         // This is a bit inefficient but should be good enough for now.
         let (s, m, o, t) = regulation.resolve_id(self_.as_native())?;
-        let m = m.map(|it| SignType::from(it).monotonicity());
 
         // Remove old regulation from both BN and RN.
         let _ignore = self_.as_native_mut().as_graph_mut().remove_regulation(s, t);
@@ -797,7 +794,8 @@ impl BooleanNetwork {
     ///    become unused due to the transformation.
     ///  - For fully specified update functions, the method simply updates the regulations to
     ///    match the actual behaviour of the function (i.e. any non-essential regulations are
-    ///    removed, sign is always specified unless the input is truly non-monotonic).
+    ///    removed, and the sign is always specified, using `*` (dual) when the input is
+    ///    truly non-monotonic).
     ///  - For regulations that interact with uninterpreted functions:
     ///     - Essentiality: If there are no instantiations where the regulation is essential,
     ///       we remove the regulation completely. Otherwise, we preserve the original
@@ -872,6 +870,12 @@ impl BooleanNetwork {
                         let valid = NativeRegulationConstraint::mk_inhibition(&ctx, &function, reg);
                         if valid.is_false() {
                             errors_detected.push(format!("Regulator `{reg_name}` is not negatively monotone (inhibitor) in the update function of `{var_name}`"));
+                        }
+                    }
+                    Some(Monotonicity::Dual) => {
+                        let valid = NativeRegulationConstraint::mk_dual(&ctx, &function, reg);
+                        if valid.is_false() {
+                            errors_detected.push(format!("Regulator `{reg_name}` is not dual (non-monotonic) in the update function of `{var_name}`"));
                         }
                     }
                     None => {}

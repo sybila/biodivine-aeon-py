@@ -1,6 +1,6 @@
 # Biodivine `lib-param-bn` API coverage
 
-This document should be up-to-date with `lib-param-bn` version `0.7.0`.
+This document should be up-to-date with `lib-param-bn` version `0.8.0`.
 
 ### `biodivine_std` module
 
@@ -25,7 +25,9 @@ In particular, a `Sign` value translates to the following constant values:
 - `negative`, or `-`;
 - `None` if optional.
 
-The `Monotonicity` enum is replaced with `Sign | None`.
+The `Monotonicity` enum is replaced with the `MonotonicityType | None` alias, where
+`MonotonicityType` is a superset of `Sign`: in addition to `positive`/`+` and
+`negative`/`-`, it also accepts `dual`, or `*` (a non-monotonic regulation).
 
 An `ExtendedBoolean` is simply `bool | None`.
 
@@ -2914,6 +2916,10 @@ minimal API necessary to retrieve the relevant values. All model classes are `fr
         <tr>
             <td><code>RegulationConstraint::mk_inhibition</code></td>
             <td><code>RegulationConstraint.mk_inhibition</code></td>
+        </tr>
+        <tr>
+            <td><code>RegulationConstraint::mk_dual</code></td>
+            <td><code>RegulationConstraint.mk_dual</code></td>
         </tr>
         <tr>
             <td><code>RegulationConstraint::mk_observable</code></td>

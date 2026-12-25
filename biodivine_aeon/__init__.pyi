@@ -1509,6 +1509,8 @@ class RegulationConstraint:
     @staticmethod
     def mk_inhibition(ctx: SymbolicContext, function: Bdd, variable: VariableIdType) -> Bdd: ...
     @staticmethod
+    def mk_dual(ctx: SymbolicContext, function: Bdd, variable: VariableIdType) -> Bdd: ...
+    @staticmethod
     def mk_essential(ctx: SymbolicContext, function: Bdd, variable: VariableIdType) -> Bdd: ...
     @staticmethod
     def infer_sufficient_regulation(ctx: SymbolicContext, source: VariableIdType, target: VariableIdType, function: Bdd) -> Optional[IdRegulation]: ...
@@ -1987,6 +1989,7 @@ VariableIdType = Union[VariableId, str]
 ParameterIdType = Union[ParameterId, str]
 BoolType = Union[bool, int]
 SignType = Union[bool, Literal["positive", "+", "negative", "-"]]
+MonotonicityType = Union[SignType, Literal["activation", "inhibition", "dual", "*"]]
 BinaryOperator = Literal["and", "or", "imp", "iff", "xor"]
 TemporalBinaryOperator = Literal["exist_until", "all_until", "exist_weak_until", "all_weak_until"]
 TemporalUnaryOperator = Literal["exist_next", "all_next", "exist_future", "all_future", "exist_global", "all_global"]
@@ -2004,12 +2007,12 @@ VertexSetType = Union[VertexSet, ColoredVertexSet, VertexModel, SpaceModel, Mapp
 class IdRegulation(TypedDict):
     source: VariableId
     target: VariableId
-    sign: Optional[SignType]
+    sign: Optional[MonotonicityType]
     essential: BoolType
 class NamedRegulation(TypedDict):
     source: str
     target: str
-    sign: Optional[SignType]
+    sign: Optional[MonotonicityType]
     essential: BoolType
 Regulation = Union[IdRegulation, NamedRegulation]
 class GraphConfig(TypedDict):

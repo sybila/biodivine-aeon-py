@@ -8,8 +8,7 @@ use crate::bindings::lib_param_bn::variable_id::{
 };
 use crate::pyo3_utils::richcmp_eq_by_key;
 use crate::{AsNative, global_log_level, runtime_error, throw_runtime_error, throw_type_error};
-use biodivine_lib_param_bn::Sign::{Negative, Positive};
-use biodivine_lib_param_bn::{Monotonicity, SdGraph};
+use biodivine_lib_param_bn::SdGraph;
 use macros::Wrapper;
 use pyo3::basic::CompareOp;
 use pyo3::prelude::*;
@@ -18,7 +17,10 @@ use std::collections::HashSet;
 
 /// A regulatory graph is a directed graph consisting of network *variables* connected using
 /// *regulations*. Each regulation can be labeled as *essential* (also known as *observable*),
-/// and it can have a specified *sign* (also known as *monotonicity*).
+/// and it can have a specified *sign* (also known as *monotonicity*). A sign is either
+/// activating (`+`), inhibiting (`-`), or dual, i.e. non-monotonic (`*`), which means that the
+/// regulator has both a positive and a negative effect on the target (in different contexts).
+/// A regulation without a sign has an unspecified (unconstrained) monotonicity.
 ///
 /// Currently, the set of variables in a regulatory graph is immutable because changing the
 /// variable count would disrupt any `VariableId` references to existing variables. However,
@@ -77,10 +79,6 @@ impl RegulatoryGraph {
         };
 
         for (s, m, o, t) in regulations {
-            let m = m.as_ref().map(|it| match it {
-                Positive => Monotonicity::Activation,
-                Negative => Monotonicity::Inhibition,
-            });
             if let Err(e) = graph.add_regulation(s.as_str(), t.as_str(), o, m) {
                 return throw_runtime_error(e);
             }
@@ -250,7 +248,6 @@ impl RegulatoryGraph {
     /// a string representation compatible with the `.aeon` format.
     pub fn add_regulation(&mut self, regulation: RegulationType) -> PyResult<()> {
         let (s, m, o, t) = regulation.resolve_named(self.as_native())?;
-        let m = m.map(|it| SignType::from(it).monotonicity());
         self.as_native_mut()
             .add_regulation(s.as_str(), t.as_str(), o, m)
             .map_err(runtime_error)
@@ -285,7 +282,6 @@ impl RegulatoryGraph {
         // This is a bit inefficient but should be good enough for now.
         let (s, m, o, t) = regulation.resolve_id(self.as_native())?;
         let old = self.as_native_mut().remove_regulation(s, t).ok();
-        let m = m.map(|it| SignType::from(it).monotonicity());
         self.as_native_mut()
             .add_raw_regulation(biodivine_lib_param_bn::Regulation {
                 regulator: s,

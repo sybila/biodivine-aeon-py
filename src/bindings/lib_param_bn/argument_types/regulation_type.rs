@@ -1,7 +1,7 @@
+use crate::bindings::lib_param_bn::argument_types::monotonicity_type::MonotonicityType;
 use crate::bindings::lib_param_bn::argument_types::regulation::{
     IdRegulationTuple, NamedRegulationTuple, Regulation,
 };
-use crate::bindings::lib_param_bn::argument_types::sign_type::SignType;
 use crate::bindings::lib_param_bn::argument_types::variable_id_type::VariableIdType;
 use crate::bindings::lib_param_bn::variable_id::{VariableIdResolvable, VariableIdResolver};
 use crate::throw_runtime_error;
@@ -51,7 +51,7 @@ impl RegulationType {
         else {
             return throw_runtime_error(format!("Invalid regulation string: `{value}`."));
         };
-        let sign = sign.map(|it| SignType::from(it).sign());
+        let sign = sign.map(|it| MonotonicityType::from(it).monotonicity());
         Ok((source, sign, essential, target))
     }
 }

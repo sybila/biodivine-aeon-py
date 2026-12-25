@@ -7,7 +7,8 @@ use crate::bindings::pbn_control::{
 use crate::{AsNative, global_log_level, should_log, throw_runtime_error};
 use biodivine_lib_param_bn::biodivine_std::bitvector::{ArrayBitVector, BitVector};
 use biodivine_lib_param_bn::symbolic_async_graph::GraphColoredVertices;
-use biodivine_pbn_control::control::{ControlMap, PhenotypeOscillationType};
+use biodivine_pbn_control::control::ControlMap;
+use biodivine_pbn_control::phenotype_control::PhenotypeOscillationType;
 use pyo3::{Py, PyResult, Python, pyclass, pymethods};
 
 #[pyclass(module = "biodivine_aeon", frozen)]

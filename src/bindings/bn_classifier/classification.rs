@@ -7,7 +7,7 @@ use biodivine_lib_param_bn::biodivine_std::traits::Set;
 use biodivine_lib_param_bn::symbolic_async_graph::{
     GraphColors, SymbolicContext as RsSymbolicContext,
 };
-use biodivine_pbn_control::control::PhenotypeOscillationType;
+use biodivine_pbn_control::phenotype_control::PhenotypeOscillationType;
 use pyo3::prelude::PyAnyMethods;
 use pyo3::types::{PyDict, PyList};
 use pyo3::{Bound, Py, PyAny, PyResult, Python, pyclass, pymethods};
